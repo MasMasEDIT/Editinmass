@@ -1,0 +1,6 @@
+{
+  "name": "Editin Mas",
+  "description": "Jasa editing video, konten sosmed, desain grafis, dan PPT interaktif harga mahasiswa di Malang.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
