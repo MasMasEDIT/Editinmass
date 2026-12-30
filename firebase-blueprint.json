@@ -1,0 +1,116 @@
+{
+  "entities": {
+    "PortfolioItem": {
+      "title": "PortfolioItem",
+      "description": "A published creative work item displayed in the Editin Mas portfolio gallery and managed by verified admins.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Short display title of the portfolio work.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "description": "Portfolio category used for filtering.",
+          "enum": ["Video", "Sosmed", "Desain", "PPT"]
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "Brief craft focus label shown above the title.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed summary shown inside the lightbox preview.",
+          "minLength": 4,
+          "maxLength": 500
+        },
+        "image": {
+          "type": "string",
+          "description": "Safe HTTPS image URL or local /img/ asset path (no base64 blobs).",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^(https://[^\\s]+|/[a-zA-Z0-9_./\\-]+)$"
+        },
+        "projectUrl": {
+          "type": "string",
+          "description": "Optional external HTTPS link to view the full video, post, or deck.",
+          "maxLength": 500,
+          "pattern": "^(|https://[^\\s]+)$"
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the card spans two columns on desktop when viewing all works."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Numeric ordering priority (lower numbers appear first)."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the verified admin who created this portfolio item.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the work was created (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the work was last updated."
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "subtitle",
+        "description",
+        "image",
+        "featured",
+        "sortOrder",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin allowlist document managed exclusively outside the client app.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Fixed admin role marker."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when admin access was granted."
+        }
+      },
+      "required": ["role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/portfolio/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/PortfolioItem"
+      },
+      "description": "Publicly readable showcase portfolio items. Only verified admins can create, update, or delete items."
+    },
+    "/admins/{uid}": {
+      "schema": {
+        "$ref": "#/entities/AdminRecord"
+      },
+      "description": "Admin role allowlist keyed by Firebase Auth UID. Client writes are strictly forbidden; a user can only read their own record."
+    }
+  }
+}

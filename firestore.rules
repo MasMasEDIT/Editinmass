@@ -1,0 +1,131 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared hardened helper primitives
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Bootstrapped owner email (verified only) OR trusted /admins/{uid} document
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'dhykosyahputra@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Validation blueprint synced verbatim with firebase-blueprint.json
+    function isValidPortfolioItem(data) {
+      return data.keys().hasAll([
+          'title',
+          'category',
+          'subtitle',
+          'description',
+          'image',
+          'featured',
+          'sortOrder',
+          'ownerId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title',
+          'category',
+          'subtitle',
+          'description',
+          'image',
+          'projectUrl',
+          'featured',
+          'sortOrder',
+          'ownerId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 80 &&
+        data.category is string && data.category in ['Video', 'Sosmed', 'Desain', 'PPT'] &&
+        data.subtitle is string && data.subtitle.size() >= 2 && data.subtitle.size() <= 80 &&
+        data.description is string && data.description.size() >= 4 && data.description.size() <= 500 &&
+        data.image is string && data.image.size() >= 1 && data.image.size() <= 500 &&
+        data.image.matches('^(https://[^\\s]+|/[a-zA-Z0-9_./\\-]+)$') &&
+        (!('projectUrl' in data) || (
+          data.projectUrl is string &&
+          data.projectUrl.size() <= 500 &&
+          data.projectUrl.matches('^(|https://[^\\s]+)$')
+        )) &&
+        data.featured is bool &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+        isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Admin allowlist: strictly server/console managed
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    // Public showcase portfolio items: anyone can view; only verified admins can mutate
+    match /portfolio/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+
+      allow create: if (
+        isSignedIn() &&
+        isVerified() &&
+        isValidId(itemId) &&
+        isValidPortfolioItem(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin()
+      );
+
+      allow update: if (
+        isSignedIn() &&
+        isVerified() &&
+        isValidId(itemId) &&
+        isValidPortfolioItem(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'category',
+          'subtitle',
+          'description',
+          'image',
+          'projectUrl',
+          'featured',
+          'sortOrder',
+          'updatedAt'
+        ])
+      );
+
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+  }
+}

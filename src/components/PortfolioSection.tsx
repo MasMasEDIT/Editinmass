@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, X, ZoomIn } from 'lucide-react';
+import { ArrowRight, ExternalLink, Settings2, X, ZoomIn } from 'lucide-react';
 import {
   CONTACT_INFO,
-  PORTFOLIO_ITEMS,
   type PortfolioCategory,
   type PortfolioItem,
 } from '../data/editinmas';
@@ -10,14 +9,24 @@ import { ResilientImage } from './ResilientImage';
 
 const FILTER_CATEGORIES: PortfolioCategory[] = ['Semua', 'Video', 'Sosmed', 'Desain', 'PPT'];
 
-export function PortfolioSection() {
+interface PortfolioSectionProps {
+  items: PortfolioItem[];
+  isAdmin: boolean;
+  onOpenAdmin: () => void;
+}
+
+export function PortfolioSection({
+  items,
+  isAdmin,
+  onOpenAdmin,
+}: PortfolioSectionProps) {
   const [activeCategory, setActiveCategory] = useState<PortfolioCategory>('Semua');
   const [selectedItem, setSelectedItem] = useState<PortfolioItem | null>(null);
 
   const visibleItems =
     activeCategory === 'Semua'
-      ? PORTFOLIO_ITEMS
-      : PORTFOLIO_ITEMS.filter((item) => item.category === activeCategory);
+      ? items
+      : items.filter((item) => item.category === activeCategory);
 
   useEffect(() => {
     if (!selectedItem) return;
@@ -47,7 +56,18 @@ export function PortfolioSection() {
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-4">
+          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-3">
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={onOpenAdmin}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-brand-200 bg-brand-50 text-brand-700 text-xs sm:text-sm font-semibold hover:bg-brand-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Settings2 className="h-4 w-4" aria-hidden="true" />
+                <span>Kelola Karya</span>
+              </button>
+            )}
+
             <div
               role="tablist"
               aria-label="Filter kategori karya"
@@ -76,51 +96,57 @@ export function PortfolioSection() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {visibleItems.map((item) => {
-            const isFeatured = activeCategory === 'Semua' && item.featured;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setSelectedItem(item)}
-                className={`group relative overflow-hidden rounded-xl bg-slate-100 text-left border border-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer ${
-                  isFeatured ? 'sm:col-span-2 aspect-[16/10] sm:aspect-[16/9]' : 'aspect-[4/3]'
-                }`}
-              >
-                <ResilientImage
-                  src={item.image}
-                  alt={item.alt}
-                  fallbackLabel={item.title}
-                  className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                />
+        {visibleItems.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-slate-300 py-16 text-center text-sm text-slate-500">
+            Belum ada karya di kategori <span className="font-semibold text-slate-700">{activeCategory}</span>.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {visibleItems.map((item) => {
+              const isFeatured = activeCategory === 'Semua' && item.featured;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSelectedItem(item)}
+                  className={`group relative overflow-hidden rounded-xl bg-slate-100 text-left border border-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer ${
+                    isFeatured ? 'sm:col-span-2 aspect-[16/10] sm:aspect-[16/9]' : 'aspect-[4/3]'
+                  }`}
+                >
+                  <ResilientImage
+                    src={item.image}
+                    alt={item.alt}
+                    fallbackLabel={item.title}
+                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                  />
 
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent opacity-90 group-hover:opacity-100 transition-opacity duration-200"
-                />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent opacity-90 group-hover:opacity-100 transition-opacity duration-200"
+                  />
 
-                <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 flex items-end justify-between gap-4">
-                  <div>
-                    <p className="text-xs font-medium text-brand-200 mb-1">
-                      {item.category}
-                      <span className="mx-1.5 text-white/50" aria-hidden="true">
-                        ·
-                      </span>
-                      {item.subtitle}
-                    </p>
-                    <h3 className="text-lg sm:text-xl font-bold text-white leading-snug">
-                      {item.title}
-                    </h3>
+                  <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 flex items-end justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-medium text-brand-200 mb-1">
+                        {item.category}
+                        <span className="mx-1.5 text-white/50" aria-hidden="true">
+                          ·
+                        </span>
+                        {item.subtitle}
+                      </p>
+                      <h3 className="text-lg sm:text-xl font-bold text-white leading-snug">
+                        {item.title}
+                      </h3>
+                    </div>
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white backdrop-blur-xs opacity-90 group-hover:bg-brand-600 transition-colors">
+                      <ZoomIn className="h-4 w-4" aria-hidden="true" />
+                    </span>
                   </div>
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white backdrop-blur-xs opacity-90 group-hover:bg-brand-600 transition-colors">
-                    <ZoomIn className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         <div className="mt-10 flex justify-start sm:justify-end">
           <a
@@ -188,13 +214,26 @@ export function PortfolioSection() {
               <p className="text-sm text-slate-600 max-w-xl leading-relaxed">
                 {selectedItem.description}
               </p>
-              <a
-                href="#order"
-                onClick={() => setSelectedItem(null)}
-                className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 transition-colors whitespace-nowrap shrink-0"
-              >
-                Pesan Gaya Ini
-              </a>
+              <div className="flex items-center gap-2.5 shrink-0">
+                {selectedItem.projectUrl && (
+                  <a
+                    href={selectedItem.projectUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap"
+                  >
+                    <span>Lihat Proyek</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                )}
+                <a
+                  href="#order"
+                  onClick={() => setSelectedItem(null)}
+                  className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 transition-colors whitespace-nowrap"
+                >
+                  Pesan Gaya Ini
+                </a>
+              </div>
             </div>
           </div>
         </div>

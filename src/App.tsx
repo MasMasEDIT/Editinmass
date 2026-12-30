@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
 import { MessageCircle } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
@@ -10,12 +11,87 @@ import { TestimonialsSection } from './components/TestimonialsSection';
 import { OrderSection } from './components/OrderSection';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
-import { buildWhatsappUrl, type ServiceOption } from './data/editinmas';
+import { AdminPanel } from './components/AdminPanel';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import {
+  PORTFOLIO_ITEMS,
+  buildWhatsappUrl,
+  type PortfolioItem,
+  type ServiceOption,
+} from './data/editinmas';
+import { auth, checkUserIsAdmin, testConnection } from './lib/firebase';
+import { fetchPortfolioItems } from './lib/portfolioService';
 
-export default function App() {
+function AppContent() {
   const [selectedService, setSelectedService] = useState<ServiceOption>('Tanya Dulu');
   const [estimateSummary, setEstimateSummary] = useState('');
   const [highlightToken, setHighlightToken] = useState(0);
+
+  const [authReady, setAuthReady] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  const [cloudItems, setCloudItems] = useState<PortfolioItem[]>([]);
+  const [loadingItems, setLoadingItems] = useState(true);
+  const [isAdminOpen, setIsAdminOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.location.hash === '#admin' : false,
+  );
+
+  const refreshPortfolio = useCallback(async () => {
+    setLoadingItems(true);
+    try {
+      const items = await fetchPortfolioItems();
+      setCloudItems(items);
+    } catch (error) {
+      console.error('Failed to load portfolio items from Firestore:', error);
+    } finally {
+      setLoadingItems(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void testConnection();
+    void refreshPortfolio();
+  }, [refreshPortfolio]);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
+      setUser(nextUser);
+      if (nextUser) {
+        const adminStatus = await checkUserIsAdmin(
+          nextUser.uid,
+          nextUser.email,
+          nextUser.emailVerified,
+        );
+        setIsAdmin(adminStatus);
+      } else {
+        setIsAdmin(false);
+      }
+      setAuthReady(true);
+    });
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      if (window.location.hash === '#admin') {
+        setIsAdminOpen(true);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const handleOpenAdmin = () => {
+    setIsAdminOpen(true);
+  };
+
+  const handleCloseAdmin = () => {
+    setIsAdminOpen(false);
+    if (window.location.hash === '#admin') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  };
 
   const navigateToOrder = (service: ServiceOption, estimate?: string) => {
     setSelectedService(service);
@@ -27,6 +103,8 @@ export default function App() {
     }
   };
 
+  // Show live Firestore works when present; otherwise gracefully show bundled starter gallery
+  const displayedPortfolio = cloudItems.length > 0 ? cloudItems : PORTFOLIO_ITEMS;
   const quickWaUrl = buildWhatsappUrl('Halo Admin Editin Mas, saya ingin konsultasi jasa editing.');
 
   return (
@@ -37,7 +115,11 @@ export default function App() {
         <Hero />
         <ProcessSection />
         <ServicesSection onSelectService={(service) => navigateToOrder(service)} />
-        <PortfolioSection />
+        <PortfolioSection
+          items={displayedPortfolio}
+          isAdmin={isAdmin}
+          onOpenAdmin={handleOpenAdmin}
+        />
         <PricingSection onSelectPackage={navigateToOrder} />
         <TestimonialsSection />
         <OrderSection
@@ -50,7 +132,18 @@ export default function App() {
         <FaqSection />
       </main>
 
-      <Footer />
+      <Footer onOpenAdmin={handleOpenAdmin} />
+
+      <AdminPanel
+        isOpen={isAdminOpen}
+        onClose={handleCloseAdmin}
+        authReady={authReady}
+        user={user}
+        isAdmin={isAdmin}
+        cloudItems={cloudItems}
+        loadingItems={loadingItems}
+        onRefreshItems={refreshPortfolio}
+      />
 
       {/* Single compact WhatsApp floating button */}
       <a
@@ -63,5 +156,13 @@ export default function App() {
         <MessageCircle className="h-6 w-6" aria-hidden="true" />
       </a>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <AppContent />
+    </ErrorBoundary>
   );
 }

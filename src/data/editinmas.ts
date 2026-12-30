@@ -34,8 +34,11 @@ export interface PortfolioItem {
   description: string;
   image: string;
   alt: string;
+  projectUrl?: string;
   featured?: boolean;
   tall?: boolean;
+  sortOrder?: number;
+  ownerId?: string;
 }
 
 export interface PricingTier {

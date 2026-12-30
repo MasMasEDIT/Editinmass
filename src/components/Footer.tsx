@@ -2,7 +2,11 @@ import { Instagram, Mail, MapPin, MessageCircle } from 'lucide-react';
 import { CONTACT_INFO, buildWhatsappUrl } from '../data/editinmas';
 import { ResilientImage } from './ResilientImage';
 
-export function Footer() {
+interface FooterProps {
+  onOpenAdmin: () => void;
+}
+
+export function Footer({ onOpenAdmin }: FooterProps) {
   const quickWaUrl = buildWhatsappUrl('Halo Admin Editin Mas, saya mau tanya tentang jasa editing.');
 
   return (
@@ -82,6 +86,15 @@ export function Footer() {
                 <a href="#faq" className="hover:text-white transition-colors">
                   FAQ
                 </a>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={onOpenAdmin}
+                  className="hover:text-white transition-colors cursor-pointer"
+                >
+                  Panel Admin
+                </button>
               </li>
             </ul>
           </div>
