@@ -6,6 +6,7 @@ import {
   type PortfolioItem,
 } from '../data/editinmas';
 import { ResilientImage } from './ResilientImage';
+import { Reveal } from './Reveal';
 
 const FILTER_CATEGORIES: PortfolioCategory[] = ['Semua', 'Video', 'Sosmed', 'Desain', 'PPT'];
 
@@ -46,7 +47,7 @@ export function PortfolioSection({
   return (
     <section id="portfolio" className="py-20 lg:py-24 bg-white border-y border-slate-200/80">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div>
             <p className="text-sm font-semibold text-brand-600 mb-2">
               Galeri Karya
@@ -94,14 +95,15 @@ export function PortfolioSection({
               })}
             </div>
           </div>
-        </div>
+        </Reveal>
 
-        {visibleItems.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 py-16 text-center text-sm text-slate-500">
-            Belum ada karya di kategori <span className="font-semibold text-slate-700">{activeCategory}</span>.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <Reveal direction="scale" delay={90}>
+          {visibleItems.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-300 py-16 text-center text-sm text-slate-500">
+              Belum ada karya di kategori <span className="font-semibold text-slate-700">{activeCategory}</span>.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {visibleItems.map((item) => {
               const isFeatured = activeCategory === 'Semua' && item.featured;
               return (
@@ -145,8 +147,9 @@ export function PortfolioSection({
                 </button>
               );
             })}
-          </div>
-        )}
+            </div>
+          )}
+        </Reveal>
 
         <div className="mt-10 flex justify-start sm:justify-end">
           <a

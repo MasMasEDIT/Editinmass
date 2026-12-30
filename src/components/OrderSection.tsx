@@ -14,6 +14,7 @@ import {
   buildWhatsappUrl,
   type ServiceOption,
 } from '../data/editinmas';
+import { Reveal } from './Reveal';
 
 const SERVICE_OPTIONS: { value: ServiceOption; label: string }[] = [
   { value: 'Tanya Dulu', label: 'Tanya Dulu' },
@@ -105,8 +106,9 @@ export function OrderSection({
   return (
     <section id="order" className="py-20 lg:py-24 bg-white border-t border-slate-200/80">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div
-          className={`rounded-2xl overflow-hidden border transition-shadow duration-300 grid grid-cols-1 lg:grid-cols-12 ${
+        <Reveal direction="scale">
+          <div
+            className={`rounded-2xl overflow-hidden border transition-shadow duration-300 grid grid-cols-1 lg:grid-cols-12 ${
             isHighlighted
               ? 'border-brand-500 ring-4 ring-brand-100'
               : 'border-slate-200 shadow-sm'
@@ -345,7 +347,8 @@ export function OrderSection({
               </form>
             )}
           </div>
-        </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

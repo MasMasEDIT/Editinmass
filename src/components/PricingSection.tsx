@@ -7,6 +7,7 @@ import {
   formatRupiah,
   type ServiceOption,
 } from '../data/editinmas';
+import { Reveal } from './Reveal';
 
 interface PricingSectionProps {
   onSelectPackage: (service: ServiceOption, estimateSummary?: string) => void;
@@ -35,7 +36,7 @@ export function PricingSection({ onSelectPackage }: PricingSectionProps) {
   return (
     <section id="harga" className="py-20 lg:py-24 bg-brand-950 text-white">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-xl mb-14">
+        <Reveal className="max-w-xl mb-14">
           <p className="text-sm font-semibold text-brand-400 mb-2">
             Daftar Harga
           </p>
@@ -45,91 +46,92 @@ export function PricingSection({ onSelectPackage }: PricingSectionProps) {
           <p className="text-slate-300 text-base">
             Transparan sejak awal, tanpa biaya tersembunyi.
           </p>
-        </div>
+        </Reveal>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-          {PRICING_TIERS.map((tier) => (
-            <div
-              key={tier.id}
-              className={`rounded-2xl p-7 sm:p-8 flex flex-col justify-between transition-colors ${
-                tier.highlighted
-                  ? 'bg-brand-600 text-white border border-brand-400/60 shadow-xl'
-                  : 'bg-white text-slate-900 border border-slate-200'
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <span
-                    className={`text-sm font-medium ${
-                      tier.highlighted ? 'text-brand-100' : 'text-slate-500'
-                    }`}
-                  >
-                    {tier.category}
-                  </span>
-                  {tier.tag && (
-                    <span className="text-xs font-bold text-amber-300 tracking-wide">
-                      {tier.tag}
-                    </span>
-                  )}
-                </div>
-
-                <h3
-                  className={`text-2xl font-bold mb-5 ${
-                    tier.highlighted ? 'text-white' : 'text-slate-900'
-                  }`}
-                >
-                  {tier.name}
-                </h3>
-
-                <div className="flex items-baseline gap-1 mb-6 pb-6 border-b border-current/15">
-                  <span className="text-4xl font-extrabold tracking-tight tabular-nums">
-                    {tier.priceLabel}
-                  </span>
-                  <span
-                    className={`text-base font-normal ${
-                      tier.highlighted ? 'text-brand-100' : 'text-slate-500'
-                    }`}
-                  >
-                    {tier.priceUnit}
-                  </span>
-                </div>
-
-                <ul className="space-y-3.5 mb-8">
-                  {tier.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-3 text-sm leading-snug">
-                      <Check
-                        className={`h-4 w-4 shrink-0 mt-0.5 ${
-                          tier.highlighted ? 'text-amber-300' : 'text-brand-600'
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span
-                        className={tier.highlighted ? 'text-white/95' : 'text-slate-700'}
-                      >
-                        {feature}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => onSelectPackage(tier.serviceOption)}
-                className={`w-full py-3 px-4 rounded-lg font-semibold text-sm transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
+          {PRICING_TIERS.map((tier, index) => (
+            <Reveal key={tier.id} delay={index * 90} className="h-full">
+              <div
+                className={`rounded-2xl p-7 sm:p-8 flex flex-col justify-between h-full transition-colors ${
                   tier.highlighted
-                    ? 'bg-white text-brand-700 hover:bg-brand-50 focus-visible:outline-white'
-                    : 'bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-600 hover:text-white hover:border-brand-600 focus-visible:outline-brand-600'
+                    ? 'bg-brand-600 text-white border border-brand-400/60 shadow-xl'
+                    : 'bg-white text-slate-900 border border-slate-200'
                 }`}
               >
-                {tier.buttonLabel}
-              </button>
-            </div>
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span
+                      className={`text-sm font-medium ${
+                        tier.highlighted ? 'text-brand-100' : 'text-slate-500'
+                      }`}
+                    >
+                      {tier.category}
+                    </span>
+                    {tier.tag && (
+                      <span className="text-xs font-bold text-amber-300 tracking-wide">
+                        {tier.tag}
+                      </span>
+                    )}
+                  </div>
+
+                  <h3
+                    className={`text-2xl font-bold mb-5 ${
+                      tier.highlighted ? 'text-white' : 'text-slate-900'
+                    }`}
+                  >
+                    {tier.name}
+                  </h3>
+
+                  <div className="flex items-baseline gap-1 mb-6 pb-6 border-b border-current/15">
+                    <span className="text-4xl font-extrabold tracking-tight tabular-nums">
+                      {tier.priceLabel}
+                    </span>
+                    <span
+                      className={`text-base font-normal ${
+                        tier.highlighted ? 'text-brand-100' : 'text-slate-500'
+                      }`}
+                    >
+                      {tier.priceUnit}
+                    </span>
+                  </div>
+
+                  <ul className="space-y-3.5 mb-8">
+                    {tier.features.map((feature) => (
+                      <li key={feature} className="flex items-start gap-3 text-sm leading-snug">
+                        <Check
+                          className={`h-4 w-4 shrink-0 mt-0.5 ${
+                            tier.highlighted ? 'text-amber-300' : 'text-brand-600'
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <span
+                          className={tier.highlighted ? 'text-white/95' : 'text-slate-700'}
+                        >
+                          {feature}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onSelectPackage(tier.serviceOption)}
+                  className={`w-full py-3 px-4 rounded-lg font-semibold text-sm transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                    tier.highlighted
+                      ? 'bg-white text-brand-700 hover:bg-brand-50 focus-visible:outline-white'
+                      : 'bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-600 hover:text-white hover:border-brand-600 focus-visible:outline-brand-600'
+                  }`}
+                >
+                  {tier.buttonLabel}
+                </button>
+              </div>
+            </Reveal>
           ))}
         </div>
 
         {/* Interactive Estimator */}
-        <div className="mt-10 rounded-2xl bg-white/5 border border-white/15 p-6 sm:p-8">
+        <Reveal delay={180} className="mt-10 rounded-2xl bg-white/5 border border-white/15 p-6 sm:p-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-4">
               <div className="flex items-center gap-2.5 text-brand-300 text-sm font-semibold mb-2">
@@ -221,7 +223,7 @@ export function PricingSection({ onSelectPackage }: PricingSectionProps) {
               </button>
             </div>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

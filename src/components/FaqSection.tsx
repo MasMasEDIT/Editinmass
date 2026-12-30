@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { FAQ_ITEMS } from '../data/editinmas';
+import { Reveal } from './Reveal';
 
 export function FaqSection() {
   const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0].id);
@@ -12,16 +13,16 @@ export function FaqSection() {
   return (
     <section id="faq" className="py-20 lg:py-24 bg-slate-50">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-12">
+        <Reveal className="mb-12">
           <p className="text-sm font-semibold text-brand-600 mb-2">
             Pertanyaan Umum
           </p>
           <h2 className="text-3xl font-bold text-slate-900 tracking-tight">
             Hal yang sering ditanyakan
           </h2>
-        </div>
+        </Reveal>
 
-        <div className="divide-y divide-slate-200 border-y border-slate-200 bg-white rounded-2xl border overflow-hidden">
+        <Reveal delay={90} className="divide-y divide-slate-200 border-y border-slate-200 bg-white rounded-2xl border overflow-hidden">
           {FAQ_ITEMS.map((item) => {
             const isOpen = openId === item.id;
             return (
@@ -54,7 +55,7 @@ export function FaqSection() {
               </div>
             );
           })}
-        </div>
+        </Reveal>
       </div>
     </section>
   );

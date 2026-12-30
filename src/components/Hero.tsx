@@ -7,6 +7,32 @@ export function Hero() {
   const [wordIndex, setWordIndex] = useState(0);
   const [charIndex, setCharIndex] = useState(TYPING_WORDS[0].length);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [scrollY, setScrollY] = useState(0);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      return;
+    }
+
+    let rafId = 0;
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(() => {
+          setScrollY(Math.min(window.scrollY, 800));
+          rafId = 0;
+        });
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,19 +64,28 @@ export function Hero() {
   }, [charIndex, isDeleting, wordIndex]);
 
   const currentText = TYPING_WORDS[wordIndex].slice(0, charIndex) || '\u00A0';
+  const bgOffset = scrollY * 0.25;
+  const contentOffset = scrollY * -0.08;
+  const contentOpacity = Math.max(0.2, 1 - scrollY / 720);
 
   return (
     <section
       id="top"
       className="relative min-h-[600px] lg:min-h-[680px] flex items-center pt-16 overflow-hidden bg-slate-950"
     >
-      {/* Background editing desk photograph */}
-      <ResilientImage
-        src={CONTACT_INFO.heroImageSrc}
-        alt="Meja kerja editing video dan desain grafis modern"
-        loading="eager"
-        className="absolute inset-0 h-full w-full object-cover object-center"
-      />
+      {/* Background editing desk photograph with subtle parallax */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 will-change-transform"
+        style={{ transform: `translate3d(0, ${bgOffset}px, 0) scale(1.06)` }}
+      >
+        <ResilientImage
+          src={CONTACT_INFO.heroImageSrc}
+          alt="Meja kerja editing video dan desain grafis modern"
+          loading="eager"
+          className="h-full w-full object-cover object-center"
+        />
+      </div>
 
       {/* Measured contrast scrim */}
       <div
@@ -62,7 +97,13 @@ export function Hero() {
         className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-slate-950/35"
       />
 
-      <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+      <div
+        className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28 will-change-transform"
+        style={{
+          transform: `translate3d(0, ${contentOffset}px, 0)`,
+          opacity: contentOpacity,
+        }}
+      >
         <div className="max-w-3xl">
           <p className="text-sm font-medium text-brand-200 tracking-wide mb-6">
             {CONTACT_INFO.location}

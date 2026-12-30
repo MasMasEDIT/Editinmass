@@ -13,6 +13,7 @@ import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { AdminPanel } from './components/AdminPanel';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { ScrollProgressBar } from './components/ScrollProgressBar';
 import {
   PORTFOLIO_ITEMS,
   buildWhatsappUrl,
@@ -109,6 +110,7 @@ function AppContent() {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+      <ScrollProgressBar />
       <Navbar />
 
       <main className="flex-1">
